@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>PolisChat • AI Political Assistant | Civic Engagement Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        /* main chat container — modern glassmorphism style */
+        .chat-politics {
+            max-width: 880px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 8px 18px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(0px);
+            transition: all 0.2s ease;
+        }
+
+        /* header with political theme */
+        .polis-header {
+            background: #0b2b35;
+            background-image: linear-gradient(98deg, #0b2b35 0%, #123e4a 100%);
+            padding: 1.2rem 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 2px solid #e9b741;
+        }
+
+        .icon-badge {
+            background: #e9b741;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-text h1 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.3px;
+        }
+
+        .header-text p {
+            font-size: 0.75rem;
+            color: #d4e6f1;
+            font-weight: 500;
+        }
+
+        .badge-demo {
+            margin-left: auto;
+            background: rgba(233, 183, 65, 0.2);
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            color: #f5e3b6;
+            font-weight: 500;
+        }
+
+        /* messages area */
+        .chat-window {
+            background: #fefef7;
+            height: 460px;
+            overflow-y: auto;
+            padding: 1.3rem 1.3rem 0.8rem 1.3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            scroll-behavior: smooth;
+        }
+
+        /* message bubbles */
+        .msg {
+            display: flex;
+            max-width: 85%;
+            animation: fadeSlide 0.25s ease-out;
+        }
+
+        .msg.user {
+            align-self: flex-end;
+            justify-content: flex-end;
+        }
+
+        .msg.bot {
+            align-self: flex-start;
+        }
+
+        .bubble {
+            padding: 0.8rem 1.2rem;
+            border-radius: 1.6rem;
+            line-height: 1.45;
+            font-size: 0.92rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .user .bubble {
+            background: #2c7da0;
+            color: white;
+            border-bottom-right-radius: 0.3rem;
+            font-weight: 500;
+        }
+
+        .bot .bubble {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: #1e2f3a;
+            border-bottom-left-radius: 0.3rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+        }
+
+        /* quick questions panel — pre-defined political topics */
+        .quick-panel {
+            background: #f5f3ef;
+            border-top: 1px solid #e0d6c6;
+            border-bottom: 1px solid #e0d6c6;
+            padding: 0.9rem 1.2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            align-items: center;
+        }
+
+        .label-panel {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: #e9b74120;
+            padding: 0.25rem 0.9rem;
+            border-radius: 30px;
+            color: #7a5c2c;
+            letter-spacing: 0.4px;
+        }
+
+        .pol-btn {
+            background: #ffffff;
+            border: 1px solid #d4c5ae;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #2c3e4e;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .pol-btn:hover {
+            background: #e9b741;
+            border-color: #e9b741;
+            color: #1e2a2f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .pol-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* input area */
+        .input-area {
+            background: white;
+            padding: 1rem 1.2rem 1.3rem 1.2rem;
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            border-top: 1px solid #ede6db;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 0.8rem 1.1rem;
+            border: 1px solid #dbcfbc;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            outline: none;
+            background: #ffffff;
+            transition: all 0.2s;
+        }
+
+        .input-area input:focus {
+            border-color: #e9b741;
+            box-shadow: 0 0 0 3px rgba(233, 183, 65, 0.2);
+        }
+
+        .input-area button {
+            background: #0b2b35;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.7rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: 0.2s;
+        }
+
+        .input-area button:hover {
+            background: #e9b741;
+            color: #0b2b35;
+            transform: scale(0.97);
+        }
+
+        /* typing animation */
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            background: #ffffff;
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            width: fit-content;
+            border: 1px solid #e9e0d3;
+        }
+
+        .typing-dots span {
+            width: 7px;
+            height: 7px;
+            background: #9aaebf;
+            border-radius: 50%;
+            animation: pulse 1.3s infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes pulse {
+            0%, 60%, 100% { opacity: 0.3; transform: translateY(0);}
+            30% { opacity: 1; transform: translateY(-3px);}
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .chat-window::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-window::-webkit-scrollbar-track {
+            background: #efe6db;
+            border-radius: 10px;
+        }
+        .chat-window::-webkit-scrollbar-thumb {
+            background: #b99f78;
+            border-radius: 10px;
+        }
+
+        footer {
+            font-size: 0.6rem;
+            text-align: center;
+            background: #fcf9f4;
+            padding: 0.6rem;
+            color: #7e6b4c;
+            border-top: 1px solid #e9e0d3;
+        }
+    </style>
+</head>
+<body>
+<div class="chat-politics">
+    <div class="polis-header">
+        <div class="icon-badge">🏛️</div>
+        <div class="header-text">
+            <h1>PolisChat</h1>
+            <p>civic dialogue · political insight · balanced views</p>
+        </div>
+        <div class="badge-demo">🇺🇳 neutral AI</div>
+    </div>
+
+    <div class="chat-window" id="chatContainer">
+        <!-- initial bot message -->
+        <div class="msg bot">
+            <div class="bubble">
+                📢 Welcome to <strong>PolisChat</strong> – your nonpartisan political companion.<br>
+                Ask me about democracy, government systems, elections, human rights, or current political concepts.<br>
+                <span style="font-size:0.75rem; opacity:0.7;">✨ Try the quick questions below 👇</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pre-defined political questions panel -->
+    <div class="quick-panel">
+        <span class="label-panel">⚖️ pre-set questions</span>
+        <button class="pol-btn" data-q="What is democracy?">🗳️ What is democracy?</button>
+        <button class="pol-btn" data-q="Difference between republic and democracy">🏛️ Republic vs Democracy</button>
+        <button class="pol-btn" data-q="What are human rights?">🕊️ Human rights</button>
+        <button class="pol-btn" data-q="How do checks and balances work?">⚖️ Checks & balances</button>
+        <button class="pol-btn" data-q="What is political polarization?">📉 Political polarization</button>
+        <button class="pol-btn" data-q="Explain federalism">🌐 Federalism</button>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="polInput" placeholder="Ask a political question... (e.g., 'What is a constitution?')" autocomplete="off">
+        <button id="sendPolBtn">Discuss ➤</button>
+    </div>
+    <footer>📜 Informational only — balanced, educational content. Not legal or electoral advice.</footer>
+</div>
+
+<script>
+    // ------------------- POLITICAL KNOWLEDGE ENGINE -------------------
+    // A curated, neutral, and informative political chatbot with predefined Q&A
+    // plus dynamic keyword recognition for common political topics.
+    
+    function getPoliticalResponse(userMessage) {
+        let msg = userMessage.toLowerCase().trim();
+        
+        // helper for keyword groups
+        const includesAny = (terms) => terms.some(term => msg.includes(term));
+        
+        // ----- DEMOCRACY & GOVERNMENT BASICS -----
+        if (includesAny(["democracy", "what is democracy", "democratic", "direct democracy", "representative democracy"])) {
+            return "🗳️ <strong>Democracy</strong> (from Greek 'demos' = people, 'kratos' = rule) is a system where citizens exercise power by voting. Key features: free elections, rule of law, protection of rights, and political participation. Types: direct (ancient Athens) and representative (modern parliaments).";
+        }
+        
+        if (includesAny(["republic", "republic vs democracy", "difference republic democracy", "republic meaning"])) {
+            return "🏛️ A <strong>republic</strong> emphasizes rule of law and a constitution that protects minority rights, often with elected officials. In a pure democracy, majority rule may override individual rights. Most modern nations (USA, France, India) are democratic republics — combining elections with constitutional protections.";
+        }
+        
+        if (includesAny(["human rights", "rights", "udhr", "universal declaration", "basic freedoms"])) {
+            return "🕊️ <strong>Human rights</strong> are inherent to all people, regardless of nationality, sex, ethnicity, religion. The UN's Universal Declaration of Human Rights (1948) includes: right to life, liberty, free speech, education, and freedom from torture. They are indivisible and interdependent.";
+        }
+        
+        if (includesAny(["checks and balances", "check and balance", "separation of powers", "executive legislative judicial"])) {
+            return "⚖️ <strong>Checks and balances</strong> prevent any branch of government from becoming too powerful. In presidential systems: executive (president) vetoes laws, legislature approves budgets & appointments, judiciary reviews constitutionality. Example: US Congress can impeach, President appoints judges, courts strike down laws.";
+        }
+        
+        if (includesAny(["political polarization", "polarization", "dividing politics", "partisan divide"])) {
+            return "📉 <strong>Political polarization</strong> refers to growing ideological distance between parties or groups. Causes: media echo chambers, gerrymandering, social sorting. Consequences can include legislative gridlock, reduced trust, but also clearer voter choice. Solutions: electoral reforms & deliberative democracy.";
+        }
+        
+        if (includesAny(["federalism", "federal system", "federal vs unitary", "state powers"])) {
+            return "🌐 <strong>Federalism</strong> divides power between national (central) and regional (state/provincial) governments. Examples: USA, Germany, India, Canada. Benefits: local autonomy, policy experimentation. Unitary systems (France, Japan) centralize authority. Federalism balances unity and diversity.";
+        }
+        
+        // ----- CONSTITUTION & LAW -----
+        if (includesAny(["constitution", "what is constitution", "constitutional law", "written constitution"])) {
+            return "📜 A <strong>constitution</strong> is a set of fundamental principles or precedents that govern a state. It outlines the structure of government, distributes powers, and guarantees citizens' rights. Constitutions can be codified (single document, like US) or uncodified (UK). It's the supreme law of the land.";
+        }
+        
+        if (includesAny(["executive branch", "executive power", "president", "prime minister", "head of government"])) {
+            return "👤 The <strong>executive branch</strong> enforces laws. In presidential systems (USA), the president is both head of state and government. In parliamentary systems (UK, India), the prime minister leads the executive, often with a ceremonial head of state (monarch/president). Key functions: foreign policy, administration, veto.";
+        }
+        
+        if (includesAny(["legislative", "parliament", "congress", "lawmaking", "bicameral"])) {
+            return "🏛️ The <strong>legislative branch</strong> makes laws. Bicameral legislatures have two chambers (e.g., Senate & House, or Lords & Commons). Unicameral have one. Functions: budget approval, oversight, representing citizens. Examples: US Congress, Indian Parliament, German Bundestag.";
+        }
+        
+        if (includesAny(["judiciary", "supreme court", "judicial review", "court system"])) {
+            return "⚖️ The <strong>judiciary</strong> interprets laws and ensures justice. Judicial review allows courts to invalidate unconstitutional laws. Independent courts are vital for the rule of law. Landmark cases (e.g., Marbury v. Madison) shaped judicial power. Constitutional courts protect fundamental rights.";
+        }
+        
+        // ----- ELECTIONS & VOTING -----
+        if (includesAny(["election", "voting", "electoral system", "popular vote", "electoral college"])) {
+            return "🗳️ <strong>Elections</strong> are formal decision-making processes where citizens choose representatives. Types: first-past-the-post (winner-takes-all), proportional representation (seats match vote share), ranked-choice voting. Some systems use electoral college (US presidential elections) to balance regional interests. Free & fair elections need transparency and access.";
+        }
+        
+        if (includesAny(["political party", "parties", "two-party system", "multi-party", "party system"])) {
+            return "🎭 <strong>Political parties</strong> organize candidates and policies. Two-party systems (USA) can lead to stability but limited choice. Multi-party systems (Germany, Netherlands) encourage coalition governments & broader representation. Parties aggregate interests, mobilize voters, and shape governance.";
+        }
+        
+        // ----- IDEOLOGIES & THEORIES -----
+        if (includesAny(["liberalism", "liberal ideology", "classical liberal", "social liberal"])) {
+            return "📚 <strong>Liberalism</strong> emphasizes individual rights, liberty, consent of governed, and equality before law. Classical liberalism (Locke, Smith) focuses on free markets & limited government. Social liberalism supports welfare state & regulated capitalism. Modern variants include progressive liberalism.";
+        }
+        
+        if (includesAny(["conservatism", "conservative ideology", "traditional values", "edmund burke"])) {
+            return "🏛️ <strong>Conservatism</strong> values tradition, order, hierarchy, and gradual change. Key thinkers: Edmund Burke. Emphasizes family, religion, property rights, and skepticism toward radical reforms. Fiscal conservatism advocates low taxes & balanced budgets. Social conservatism supports traditional norms.";
+        }
+        
+        if (includesAny(["socialism", "socialist", "collective ownership", "marxism", "democratic socialism"])) {
+            return "🌹 <strong>Socialism</strong> advocates social ownership or democratic control of the means of production. Democratic socialism seeks gradual reform within democracy (Nordic model combines welfare capitalism & strong public services). Marxism influenced revolutionary socialism. Many modern socialists prioritize reducing inequality & universal healthcare.";
+        }
+        
+        if (includesAny(["authoritarianism", "dictatorship", "autocracy", "totalitarian", "one-party state"])) {
+            return "⚠️ <strong>Authoritarianism</strong> concentrates power in a leader or elite not accountable to citizens. Features: suppression of dissent, limited pluralism, controlled media. Totalitarianism (e.g., Stalinist USSR, Nazi Germany) seeks total control over public & private life. Contrasts with democratic accountability.";
+        }
+        
+        // ----- INTERNATIONAL POLITICS -----
+        if (includesAny(["united nations", "un", "security council", "general assembly", "international organization"])) {
+            return "🇺🇳 The <strong>United Nations (UN)</strong> was founded in 1945 to maintain peace & security, foster cooperation. Main organs: General Assembly (all member states), Security Council (5 permanent veto powers + 10 elected), Secretariat, ICJ. Also addresses climate, human rights, and development goals.";
+        }
+        
+        if (includesAny(["globalization", "global politics", "interdependence", "supranational"])) {
+            return "🌍 <strong>Globalization</strong> in politics means increasing interdependence via trade, diplomacy, international law, and organizations like WTO, IMF, EU. Challenges national sovereignty but facilitates cooperation on climate, pandemics, and human rights. Debates center on equity and democratic accountability.";
+        }
+        
+        // ----- CURRENT / CIVIC ENGAGEMENT -----
+        if (includesAny(["political apathy", "low voter turnout", "civic engagement", "how to get involved"])) {
+            return "📢 Combating political apathy: educate yourself, vote in local elections, join community boards, attend town halls, support transparency, and use civil discourse. Small acts like signing petitions, volunteering for campaigns, or discussing issues respectfully strengthen democracy.";
+        }
+        
+        if (includesAny(["civil disobedience", "protest", "right to assemble", "peaceful resistance"])) {
+            return "✊ <strong>Civil disobedience</strong> is nonviolent refusal to obey unjust laws (Thoreau, Gandhi, MLK). Protected in democracies when peaceful. The right to peaceful assembly is a fundamental human right (ICCPR). Effective protests raise awareness & drive legal change.";
+        }
+        
+        // greetings & small talk
+        if (includesAny(["hello", "hi", "hey", "greetings", "good morning", "good evening"])) {
+            return "👋 Greetings, citizen! I'm PolisChat. Ask me about democracy, rights, constitutions, or global politics. Use quick questions or type your own — let's explore civic ideas respectfully.";
+        }
+        
+        if (includesAny(["thank", "thanks", "appreciate", "helpful"])) {
+            return "🙏 You're welcome! Political literacy empowers everyone. Feel free to keep asking about government, political theory, or current concepts. Knowledge is civic strength!";
+        }
+        
+        // fallback – informative & encouraging
+        return "🧠 <strong>Insightful question!</strong> I can explain democracy, human rights, constitutions, federalism, elections, political ideologies, and more. Try: 'What is the separation of powers?', 'Explain political polarization', 'Difference between unitary and federal state', or click pre-set buttons above. Let's discuss with nuance!";
+    }
+    
+    // ---------- DOM Elements ----------
+    const chatContainer = document.getElementById('chatContainer');
+    const inputField = document.getElementById('polInput');
+    const sendBtn = document.getElementById('sendPolBtn');
+    
+    function scrollDown() {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+    
+    function addMessage(text, sender) {
+        const msgDiv = document.createElement('div');
+        msgDiv.classList.add('msg', sender);
+        const bubbleDiv = document.createElement('div');
+        bubbleDiv.classList.add('bubble');
+        bubbleDiv.innerHTML = text; // safe HTML formatting (bold, line break)
+        msgDiv.appendChild(bubbleDiv);
+        chatContainer.appendChild(msgDiv);
+        scrollDown();
+    }
+    
+    // typing simulation + response
+    async function simulateTypingAndRespond(userRawMessage) {
+        const typingDiv = document.createElement('div');
+        typingDiv.classList.add('msg', 'bot');
+        const typingBubble = document.createElement('div');
+        typingBubble.classList.add('typing-dots');
+        typingBubble.innerHTML = `<span></span><span></span><span></span>`;
+        typingDiv.appendChild(typingBubble);
+        chatContainer.appendChild(typingDiv);
+        scrollDown();
+        
+        // natural short delay
+        await new Promise(resolve => setTimeout(resolve, 500 + Math.random() * 200));
+        
+        // remove typing indicator
+        chatContainer.removeChild(typingDiv);
+        
+        const botReply = getPoliticalResponse(userRawMessage);
+        addMessage(botReply, 'bot');
+    }
+    
+    async function handleUserInput(rawInput) {
+        if (!rawInput || rawInput.trim() === "") return;
+        const cleanMessage = rawInput.trim();
+        addMessage(cleanMessage, 'user');
+        inputField.value = '';
+        await simulateTypingAndRespond(cleanMessage);
+    }
+    
+    // Event listeners
+    sendBtn.addEventListener('click', () => {
+        const text = inputField.value;
+        if (text.trim() !== "") handleUserInput(text);
+    });
+    
+    inputField.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const text = inputField.value;
+            if (text.trim() !== "") handleUserInput(text);
+        }
+    });
+    
+    // pre-defined buttons
+    const allPreBtns = document.querySelectorAll('.pol-btn');
+    allPreBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const questionText = btn.getAttribute('data-q');
+            if (questionText && questionText.trim() !== "") {
+                handleUserInput(questionText);
+            }
+        });
+    });
+    
+    // focus & initial scroll
+    window.addEventListener('load', () => {
+        inputField.focus();
+        scrollDown();
+    });
+    
+    // Additional fine-tuning: ensure neutral, unbiased language — the response engine covers variety.
+    // The bot provides comparative definitions without endorsing any specific party or regime.
+</script>
+</body>
+</html>
